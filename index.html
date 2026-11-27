@@ -171,6 +171,45 @@ button,input{font-family:inherit}
 .actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .actions div{display:flex;gap:10px}
 .warn{font-size:14px;color:var(--find);font-weight:600}
+/* ---- 3D ---- */
+.three{position:fixed;inset:0;z-index:35;display:grid;grid-template-rows:auto 1fr;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
+.t3bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.t3sel{display:flex;align-items:center;gap:8px}
+.t3sel select{font-size:16px;min-height:52px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#spin3d[aria-pressed="true"],#roof3d[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.t3canvas{position:relative;min-height:0;overflow:hidden;touch-action:none}
+.t3canvas canvas{display:block}
+.t3msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:17px}
+.t3info{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100% - 32px)}
+
+.zbtn{font-size:16px;font-weight:600;min-height:48px;min-width:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ztitle{flex:1;min-width:0;font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ztitle small{font-weight:400;font-size:14px;color:var(--muted);margin-left:8px}
+.keydot{fill:var(--keyc);stroke:var(--surface);stroke-width:1.2;pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.sw{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+/* status + keys chips: one quiet row */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:40px;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip b{font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip.keyc .sw{background:var(--keyc)}
+.keyline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--keybg);color:var(--keyc);border-radius:10px;padding:6px 6px 6px 12px;font-weight:700;font-size:15px}
+.keyline span{flex:1;min-width:0}
+.keyline .btn{min-height:40px;font-size:14px;padding:0 12px}
+.many{max-height:40vh;overflow:auto}
+/* sheet extras */
+.statusrow{display:flex;flex-wrap:wrap;gap:8px}
+.statusrow button{font-size:15px;padding:0 14px;min-height:46px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.statusrow button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+.keys{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--bg)}
+.keys.out{background:var(--keybg);box-shadow:inset 0 0 0 2px var(--keyc)}
+.keys b{font-size:16px}
+.kgive{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.kgive input{min-width:0;width:100%}
+.kquick{display:flex;flex-wrap:wrap;gap:6px}
+.kquick button{font-size:14px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:16px;z-index:70;max-width:calc(100% - 32px)}
 @media (max-width:560px){
   .search{min-height:60px}.search input{font-size:26px;min-height:56px}
@@ -193,11 +232,12 @@ button,input{font-family:inherit}
       <input id="q" type="text" enterkeyhint="search" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Stock number" aria-label="Stock number">
       <button class="clr" type="button" id="qClear" aria-label="Clear" hidden>×</button>
     </label>
+    <div class="chips" id="chips"></div>
     <div class="result" id="result" aria-live="polite"></div>
   </section>
   <div class="mapwrap" id="mapwrap">
     <div class="zname" id="zname" hidden></div>
-    <div class="maptop"><button type="button" class="mtool" id="wholeLot" hidden>Whole lot</button></div>
+    <div class="maptop"><button type="button" class="mtool" id="wholeLot" hidden>Whole lot</button><button type="button" class="mtool" id="open3d">3D</button></div>
     <div class="mapbox"><svg id="map" viewBox="0 0 1946 1160" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lot map"></svg></div>
     <div class="maphint" id="maphint">Tap a row to zoom in</div>
   </div>
@@ -210,6 +250,13 @@ button,input{font-family:inherit}
       <label>Vehicle <input id="f_desc" placeholder="2024 Bronco Sport"></label>
       <label>Color <input id="f_color" placeholder="Oxford White"></label>
     </div>
+    <div class="row2">
+      <label>VIN <input id="f_vin" autocapitalize="characters" spellcheck="false" maxlength="17"></label>
+      <label>Miles <input id="f_miles" inputmode="numeric"></label>
+    </div>
+    <div class="statusrow" id="statusRow" role="group" aria-label="Status"></div>
+    <label>Note <input id="f_note" placeholder="Needs detail, customer coming 3pm…"></label>
+    <div class="keys" id="keysBox"></div>
     <div class="warn" id="sWarn" hidden></div>
     <div class="actions">
       <button type="button" class="btn danger" id="clearBtn">Car left this spot</button>
@@ -218,6 +265,14 @@ button,input{font-family:inherit}
   </form>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="three" id="three" hidden>
+  <div class="t3bar">
+    <button class="zbtn" type="button" id="close3d">← Map</button>
+    <div class="ztitle">3D view<small id="t3sub"></small></div>
+    <button class="zbtn" type="button" id="spin3d" aria-pressed="true">Spin</button>
+  </div>
+  <div class="t3canvas" id="t3canvas"><div class="t3msg" id="t3msg" hidden></div><div class="t3info" id="t3info" hidden></div></div>
+</div>
 
 <script>
 // ---------- Lot layout ----------
@@ -674,7 +729,8 @@ function drawMap(){
 }
 
 // ---------- State ----------
-let data={}, db=null, readOnly=false, zoomed=null, picked=null, moving=null, editing=null;
+let data={}, db=null, readOnly=false, zoomed=null, picked=null, moving=null, editing=null, chip=null, pickStatus="avail";
+let labelsOn=true, roofOn=false;
 const $=id=>document.getElementById(id);
 const LS="shakers-lot-v1";
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return {}}}
@@ -704,16 +760,16 @@ function paint(){
     if(!s.rect)return;
     const ph=v&&paintHex(v.color);
     s.rect.setAttribute("fill",v?(ph||"var(--car)"):(s.kind==="reserved"?"url(#rsvHatch)":"var(--s-empty)"));
-    s.stripe.setAttribute("fill","none");
+    s.stripe.setAttribute("fill",v?`var(${(ST[v.status]||ST.avail).c})`:"none");
+    s.kdot.setAttribute("visibility",v&&v.keys?"visible":"hidden");
     s.txt.style.fill=v?inkFor(ph||"#3d4852"):"";
     s.txt.textContent=v?label5(v,Math.min(w2c(s),6)):"";
     s.title.textContent=v?`${place(s.id).where} · ${v.stock||""} ${v.desc||""}`:`${place(s.id).where} · empty`;
     s.g.classList.toggle("occ",!!v);
-    s.g.classList.toggle("dim",!!picked&&picked!==s.id&&!moving);
-    s.g.classList.toggle("hit",picked===s.id);
   });
   $("carCount").textContent=n+(n===1?" car":" cars");
-  search(false);
+  renderChips(); search(false); paintSpots();
+  if(three.ready&&three.open)three.cars();
 }
 
 // ---------- Search: the whole point ----------
@@ -733,6 +789,12 @@ function search(fly=true){
   const q=$("q").value.trim(); $("qClear").hidden=!q;
   const box=$("result");
   if(moving){box.innerHTML=`<div class="banner"><span>Tap the spot where <b>${esc(moving.v.stock)}</b> is now. Tap a row first to zoom in.</span><button class="btn" type="button" id="mvCancel">Cancel</button></div>`;$("mvCancel").onclick=endMove;return}
+  if(!q&&chip){
+    if(picked){picked=null;paintSoon()}
+    const list=Object.entries(data).filter(([,v])=>chipHit(v)).map(([id,v])=>({id,v})).sort((a,b)=>place(a.id).where.localeCompare(place(b.id).where,undefined,{numeric:true}));
+    box.innerHTML=list.length?listHtml(list):`<p class="hint">None right now.</p>`;
+    bindList(list); lastQ=q; return;
+  }
   if(!q){
     if(picked){picked=null;paintSoon()}
     box.innerHTML=`<p class="hint">Type a stock number to see exactly where the car is. To park or move a car, zoom into a row and tap its spot.</p>`;lastQ=q;return;
@@ -743,28 +805,41 @@ function search(fly=true){
   if(one){
     box.innerHTML=foundCard(one);
     $("mvBtn").onclick=()=>startMove(one);
-    $("goneBtn").onclick=()=>removeCar(one.id);
+    $("editBtn").onclick=()=>openSheet(one.id);
+    if($("kBackBtn"))$("kBackBtn").onclick=()=>returnKeys(one.id);
     if(picked!==one.id||(fly&&q!==lastQ)){picked=one.id;paintSoon();if(fly||q!==lastQ)showSpot(one.id)}
   } else {
     if(picked){picked=null;paintSoon()}
     if(!hits.length)box.innerHTML=`<div class="none">No car with stock # <b>${esc(q.toUpperCase())}</b> is on the map. Check the number, or park it by tapping its spot.</div>`;
     else{
-      box.innerHTML=`<div class="many">${hits.slice(0,6).map((h,i)=>`<button type="button" data-i="${i}"><b>${esc(h.v.stock||"—")}</b><span>${esc([h.v.desc,h.v.color].filter(Boolean).join(" · "))}</span><em>${esc(place(h.id).where)}</em></button>`).join("")}</div>${hits.length>6?`<p class="hint">${hits.length-6} more. Type more digits to narrow it down.</p>`:""}`;
-      box.querySelectorAll(".many button").forEach(b=>b.onclick=()=>{$("q").value=hits[+b.dataset.i].v.stock;search()});
+      box.innerHTML=listHtml(hits.slice(0,30)); bindList(hits.slice(0,30));
     }
   }
   lastQ=q;
 }
+function listHtml(list){return `<div class="many">${list.map((h,i)=>`<button type="button" data-i="${i}"><b>${esc(h.v.stock||"—")}</b><span>${esc([h.v.desc,h.v.color,h.v.keys?"Keys: "+h.v.keys.holder:""].filter(Boolean).join(" · "))}</span><em>${esc(place(h.id).where)}</em></button>`).join("")}</div>`}
+function bindList(list){$("result").querySelectorAll(".many button").forEach(b=>b.onclick=()=>{const h=list[+b.dataset.i];chip=null;$("q").value=h.v.stock||"";if(!h.v.stock){picked=h.id;showSpot(h.id)}search();paintSpots()})}
 function foundCard(h){
-  const p=place(h.id), v=h.v;
+  const p=place(h.id), v=h.v, st=ST[v.status]||ST.avail;
   return `<div class="found"><div class="where">${esc(p.where)}<small>${esc(p.sub)}</small></div>
     <div class="car"><b>${esc(v.stock||"")}</b>${esc([v.desc,v.color].filter(Boolean).join(" · "))}</div>
-    <div class="meta">${v.updatedAt?"Parked here "+ago(v.updatedAt):""}</div>
-    <div class="acts"><button class="btn" type="button" id="mvBtn">Moved it</button><button class="btn danger" type="button" id="goneBtn">Off the lot</button></div></div>`;
+    <div class="meta"><span class="pill"><span class="sw" style="background:var(${st.c})"></span>${st.label}</span>${v.updatedAt?" · parked here "+ago(v.updatedAt):""}${v.note?" · "+esc(v.note):""}</div>
+    ${v.keys?`<div class="keyline"><span>Keys out with ${esc(v.keys.holder)} · ${ago(v.keys.since)}</span><button class="btn" type="button" id="kBackBtn">Keys back</button></div>`:""}
+    <div class="acts"><button class="btn" type="button" id="mvBtn">Moved it</button><button class="btn" type="button" id="editBtn">Edit</button></div></div>`;
 }
 let pt=0;function paintSoon(){cancelAnimationFrame(pt);pt=requestAnimationFrame(()=>{paintSpots()})}
-function paintSpots(){SPOTS.forEach(s=>{if(!s.g)return;s.g.classList.toggle("dim",!!picked&&picked!==s.id&&!moving);s.g.classList.toggle("hit",picked===s.id)});drawMarker()}
-$("q").addEventListener("input",()=>search());
+function chipHit(v){return !!v&&(chip==="keys"?!!v.keys:(v.status||"avail")===chip)}
+function paintSpots(){SPOTS.forEach(s=>{if(!s.g)return;const v=data[s.id];
+  const dim=moving?false:picked?picked!==s.id:chip?!chipHit(v):false;
+  s.g.classList.toggle("dim",dim);s.g.classList.toggle("hit",picked===s.id)});drawMarker()}
+$("q").addEventListener("input",()=>{if(chip){chip=null;renderChips()}search();paintSpots()});
+function renderChips(){
+  const c={};let keys=0;Object.values(data).forEach(v=>{const k=v.status||"avail";c[k]=(c[k]||0)+1;if(v.keys)keys++});
+  const items=STATUS.filter(s=>c[s.k]).map(s=>[s.k,s.label,`var(${s.c})`,c[s.k]]);
+  if(keys)items.push(["keys","Keys out","var(--keyc)",keys]);
+  $("chips").innerHTML=items.map(([k,l,col,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${chip===k}"><span class="sw" style="background:${col}"></span>${l} <b>${n}</b></button>`).join("");
+  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{chip=chip===b.dataset.k?null:b.dataset.k;$("q").value="";picked=null;renderChips();search();paintSpots();if(zoomed)unzoom()});
+}
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const h=findCars($("q").value)[0];if(h){$("q").value=h.v.stock;search();$("q").blur()}}});
 $("qClear").onclick=()=>{$("q").value="";picked=null;search();paintSpots();unzoom();$("q").focus()};
 document.addEventListener("keydown",e=>{
@@ -825,6 +900,7 @@ function openSheet(id){
   editing=id; openedAt=Date.now(); const v=data[id]||{};
   $("sTitle").innerHTML=`${esc(place(id).where)}<small>${data[id]?"Change or clear this spot":"Park a car here"}</small>`;
   $("f_stock").value=v.stock||""; $("f_desc").value=v.desc||""; $("f_color").value=v.color||"";
+  $("f_vin").value=v.vin||""; $("f_miles").value=v.miles??""; $("f_note").value=v.note||""; pickStatus=v.status||"avail"; syncStatus(); renderKeyBox();
   $("clearBtn").hidden=!data[id]; $("sWarn").hidden=true; $("scrim").hidden=false;
   setTimeout(()=>$("f_stock").focus(),60);
 }
@@ -838,7 +914,8 @@ $("sheet").addEventListener("submit",async e=>{
   if(!stock){toast("Enter the stock number");return}
   const other=Object.keys(data).find(x=>x!==id&&norm(data[x].stock)===norm(stock));
   const base=other?data[other]:(data[id]&&norm(data[id].stock)===norm(stock)?data[id]:{});
-  const v={...base,stock,desc:$("f_desc").value.trim(),color:$("f_color").value.trim(),updatedAt:Date.now()};
+  const miles=$("f_miles").value.replace(/[^0-9]/g,"");
+  const v={...base,stock,desc:$("f_desc").value.trim(),color:$("f_color").value.trim(),vin:$("f_vin").value.trim().toUpperCase(),miles:miles?+miles:"",note:$("f_note").value.trim(),status:pickStatus,updatedAt:Date.now()};
   closeSheet();
   await place2(id,v,other);
   toast(other?`Moved ${stock} to ${place(id).where}`:`Parked ${stock} at ${place(id).where}`);
@@ -853,6 +930,33 @@ async function removeCar(id){
   const d={...data};delete d[id];data=d; if(picked===id)picked=null; paint(); paintSpots();
   await persist(id,null); toast(`Cleared ${v.stock||"the car"} from ${place(id).where}`);
 }
+// status pills in the sheet
+function buildStatus(){$("statusRow").innerHTML=STATUS.map(s=>`<button type="button" data-k="${s.k}"><span class="sw" style="background:var(${s.c})"></span>${s.label}</button>`).join("");
+  $("statusRow").querySelectorAll("button").forEach(b=>b.onclick=()=>{pickStatus=b.dataset.k;syncStatus()})}
+function syncStatus(){$("statusRow").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===pickStatus)))}
+// ---------- Keys: who has them ----------
+const QUICK=["Test drive","Service","Detail","Body shop"];
+function renderKeyBox(){
+  const v=data[editing], box=$("keysBox");
+  if(!v){box.hidden=true;return} box.hidden=false;
+  if(v.keys){box.className="keys out";box.innerHTML=`<b>Keys out with ${esc(v.keys.holder)}</b><div class="meta">${ago(v.keys.since)}</div><button type="button" class="btn" id="kBack2">Keys back in the box</button>`;$("kBack2").onclick=()=>returnKeys(editing);return}
+  box.className="keys";box.innerHTML=`<b>Keys in the box</b><div class="kgive"><input id="k_holder" placeholder="Who's taking them?" aria-label="Who's taking the keys"><button type="button" class="btn" id="kGiveBtn">Hand out</button></div><div class="kquick">${QUICK.map(q=>`<button type="button">${q}</button>`).join("")}</div>`;
+  $("kGiveBtn").onclick=()=>giveKeys($("k_holder").value);
+  $("k_holder").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();giveKeys($("k_holder").value)}});
+  box.querySelectorAll(".kquick button").forEach(b=>b.onclick=()=>giveKeys(b.textContent));
+}
+async function logKey(action,id,v,holder){if(db){try{await db.collection("keylog").add({at:Date.now(),action,spot:id,spotName:place(id).where,stock:v.stock||"",desc:v.desc||"",holder})}catch(e){}}}
+async function giveKeys(holder){
+  holder=String(holder||"").trim(); const id=editing, v=data[id]; if(!v||readOnly)return;
+  if(!holder){toast("Type who's taking the keys");return}
+  const nv={...v,keys:{holder,since:Date.now()}}; data={...data,[id]:nv}; paint(); renderKeyBox();
+  await persist(id,nv); await logKey("out",id,nv,holder); toast(`Keys handed to ${holder}`);
+}
+async function returnKeys(id){
+  const v=data[id]; if(!v||!v.keys||readOnly)return; const holder=v.keys.holder, nv={...v}; delete nv.keys;
+  data={...data,[id]:nv}; paint(); if(editing===id)renderKeyBox();
+  await persist(id,nv); await logKey("in",id,nv,holder); toast("Keys back in the box");
+}
 // "Moved it": pick the new spot on the map
 function startMove(h){if(readOnly){toast("You can view this lot but not edit it");return}moving=h;search();paintSpots();unzoom()}
 function endMove(){moving=null;search();paintSpots();setZoomUI(zoomed)}
@@ -863,6 +967,231 @@ async function finishMove(to){
   $("q").value=h.v.stock; picked=to; search(); paintSpots(); showSpot(to);
   toast(`Moved ${h.v.stock} to ${place(to).where}`);
 }
+
+const SEASONS={
+  spring:{label:"Spring",light:["#9cc47f","#b7d98f","#e8b7c8","#c6e0b0"],dark:["#2f4a2c","#3a5634","#5a3a48","#263d2a"]},
+  summer:{label:"Summer",light:["#6f9a5e","#4f7d45","#8db376","#b8d3a6"],dark:["#22402a","#1a3321","#2c4d33","#22382a"]},
+  fall:  {label:"Fall",  light:["#cf9455","#b85a36","#ddb455","#cdd2a2"],dark:["#6e4320","#5e2a1f","#7a6127","#2d3622"]},
+  winter:{label:"Winter",light:["#b9b3a8","#8f877b","#f3f6f8","#e9eef1"],dark:["#3a3632","#2d2a27","#5b6368","#2f3539"]}
+};
+function autoSeason(d=new Date()){const m=d.getMonth();return m<2||m===11?"winter":m<5?"spring":m<8?"summer":"fall"}
+let seasonPick="auto"; try{seasonPick=localStorage.getItem("lot-season")||"auto"}catch(e){}
+const currentSeason=()=>seasonPick==="auto"?autoSeason():seasonPick;
+function isDark(){const t=document.documentElement.dataset.theme;return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)}
+function seasonColors(){return SEASONS[currentSeason()][isDark()?"dark":"light"]}
+// ---------- 3D view ----------
+// Loaded only when opened. The lot is rebuilt from the same zone data as the flat map.
+const three={ready:false,open:false};
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function open3D(){
+  $("t3sub").textContent=picked&&data[picked]?"Showing "+(data[picked].stock||""):"";
+  $("three").hidden=false; document.body.classList.add("zoomed"); three.open=true;
+  if(!three.ready){
+    $("t3msg").hidden=false; $("t3msg").textContent="Loading 3D…";
+    try{
+      if(!window.THREE)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js");
+      if(!THREE.OrbitControls)await loadScript("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js");
+      build3D();
+    }catch(e){$("t3msg").textContent="3D couldn't load. Check your connection and try again.";return}
+    $("t3msg").hidden=true;
+  }
+  three.resize(); three.cars(); three.start();
+}
+function close3D(){three.open=false;$("three").hidden=true;if(!zoomed)document.body.classList.remove("zoomed");three.stop&&three.stop();$("t3info").hidden=true}
+// plow route layer: on/off is remembered per screen
+function build3D(){
+  const T=THREE, host=$("t3canvas");
+  const W2=973,H2=580, P=(x,y)=>[x-W2,y-H2];           // map px → world (x, z)
+  const renderer=new T.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
+  host.appendChild(renderer.domElement);
+  const scene=new T.Scene();
+  const camera=new T.PerspectiveCamera(38,1,10,8000); camera.position.set(-250,1050,1250);
+  const controls=new T.OrbitControls(camera,renderer.domElement);
+  controls.target.set(80,0,120); controls.enableDamping=true; controls.maxPolarAngle=Math.PI/2.15; controls.minDistance=180; controls.maxDistance=2600;
+  controls.autoRotate=true; controls.autoRotateSpeed=0.35; three.autoSpin=true;
+  let idleT; controls.addEventListener("start",()=>{controls.autoRotate=false;clearTimeout(idleT)});
+  controls.addEventListener("end",()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(three.autoSpin)controls.autoRotate=true},20000)});
+
+  const hemi=new T.HemisphereLight(0xffffff,0x667788,0.75); scene.add(hemi);
+  const sun=new T.DirectionalLight(0xffffff,0.75); sun.position.set(-700,1200,500); sun.castShadow=true;
+  Object.assign(sun.shadow.camera,{left:-1200,right:1200,top:900,bottom:-900,near:100,far:3500}); sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.0005;
+  scene.add(sun);
+
+  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#888";
+  const mat=c=>new T.MeshLambertMaterial({color:new T.Color(c)});
+  const M={ground:mat("#888"),bldg:mat("#888"),roof:mat("#888"),pad:mat("#888"),road:mat("#888"),lawn:mat("#888"),neighbor:mat("#888"),wall:mat("#888"),dump:mat("#3d6b4f"),trunk:mat("#6b5443"),canopy:mat("#f2f2f2"),tower:mat("#c3c8cc"),gravel:mat("#bfb6a6"),monument:mat("#1d2023"),shop:mat("#888"),tile:mat("#888"),lift:mat("#2b5ea7"),office:mat("#888"),drain:mat("#333"),
+    glass:new T.MeshLambertMaterial({color:new T.Color("#9cc9e6"),transparent:true,opacity:.35,depthWrite:false})};
+  const flat=(pts,material,y)=>{const sh=new T.Shape();pts.forEach(([x,yy],i)=>{const [wx,wz]=P(x,yy);i?sh.lineTo(wx,-wz):sh.moveTo(wx,-wz)});
+    const g=new T.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,material);m.position.y=y;m.receiveShadow=true;scene.add(m);return m};
+  const block=(pts,h,material,y0=0)=>{const sh=new T.Shape();pts.forEach(([x,yy],i)=>{const [wx,wz]=P(x,yy);i?sh.lineTo(wx,-wz):sh.moveTo(wx,-wz)});
+    const g=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new T.Mesh(g,material);m.position.y=y0;m.castShadow=m.receiveShadow=true;scene.add(m);return m};
+  const R=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+
+  // ground, road, lawns, pad
+  flat(R(0,0,1946,1100),M.ground,0);
+  flat(R(0,1100,1946,60),M.road,0.2);
+  for(let x=10;x<1946;x+=46){const d=new T.Mesh(new T.PlaneGeometry(26,3),mat("#e8b923"));d.rotation.x=-Math.PI/2;const [wx,wz]=P(x+13,1130);d.position.set(wx,0.5,wz);scene.add(d)}
+  [R(950,1018,815,82),R(380,990,320,110),R(0,990,275,110)].forEach(p=>flat(p,M.lawn,0.3));
+  flat([[1350,742],[1526,742],[1526,832],[1362,832],[1356,928],[1262,928],[1262,828],[1350,828]],M.pad,0.4);
+  // buildings
+  // Building as an open-top shell so cars in the shop and showroom stay visible; the Roof button puts the roof on.
+  const OUT=[[858,432],[1515,432],[1515,742],[1350,742],[1350,826],[858,826]], WH=36;
+  const wall=(x1,y1,x2,y2,h,material,t=6)=>{const [ax,az]=P(x1,y1),[bx,bz]=P(x2,y2),hz=y1===y2;
+    const m=new T.Mesh(new T.BoxGeometry(hz?Math.abs(bx-ax):t,h,hz?t:Math.abs(bz-az)),material);
+    m.position.set((ax+bx)/2,h/2,(az+bz)/2); m.castShadow=m.receiveShadow=true; scene.add(m); return m};
+  flat(OUT,M.bldg,0.35);
+  flat(R(866,440,641,202),M.shop,0.45); flat(R(866,650,166,168),M.shop,0.45);
+  flat([[1040,664],[1507,664],[1507,734],[1256,734],[1256,818],[1040,818]],M.tile,0.45);
+  flat(R(866,541,641,4),M.drain,0.5);
+  // outer walls (gaps = overhead doors), glass along the showroom front
+  [[858,432,1515,432],[1515,432,1515,524],[1515,562,1515,672],[1515,694,1515,742],[1350,742,1350,826],
+   [858,826,866,826],[936,826,1040,826],[858,432,858,524],[858,562,858,690],[858,742,858,826]].forEach(w=>wall(...w,WH,M.bldg));
+  [[1350,742,1515,742],[1040,826,1350,826]].forEach(w=>wall(...w,WH,M.glass,3));
+  // inside: shop/front partition, service drive wall, parts room, offices, lift posts
+  flat(R(936,643,571,19),M.office,0.5);
+  wall(936,643,1515,643,18,M.bldg,4); HALL_S.forEach(([a,b])=>wall(a,662,b,662,18,M.bldg,4)); wall(936,643,936,826,18,M.bldg,4); wall(1036,662,1036,826,18,M.bldg,5);
+  block(R(870,448,92,72),14,M.office);
+  [1046,1212,1262].forEach(x=>block(R(x,668,46,22),12,M.office));
+  {const wood=mat("#4a2a26"), dark=mat("#2f3337");
+   block(R(1126,724,60,98),0.3,M.drain,0.45);                                  // black tile entry
+   wall(1110,664,1110,698,14,M.bldg,2); wall(1202,664,1202,698,14,M.bldg,2);   // lounge
+   block(R(1139,699,34,4),20,wood);                                            // reception backdrop
+   block(R(1144,695,24,2.5),10,M.drain,4);                                      // TV
+   [[1133,666,46,5],[1133,666,5,20],[1174,666,5,20]].forEach(([x,y,w,h])=>block(R(x,y,w,h),4,dark));
+   block([[1138,710],[1174,710],[1174,714],[1156,719],[1138,714]],6,wood);       // reception desk
+   block(R(1346,668,5,30),22,wood); block(R(1346,706,5,24),22,wood);            // Lincoln portal
+   [1446,1476].forEach(x=>block(R(x,702,29,26),12,M.office));                   // finance offices
+   SALES_DESKS.forEach(([x,w,leg])=>{block(R(x,808,w,7),5,M.office);block(R(leg?x+w-4:x,794,4,21),5,M.office)});}
+  for(let k=0;k<24;k++){const x=bayX(k),y=(k<12?450:564)+28;block(R(x-3.5,y,3,14),18,M.lift);block(R(x+35.5,y,3,14),18,M.lift)}
+  const roofParts=[block(OUT,2,M.bldg,WH)];
+  block(R(1112,808,88,30),WH+10,M.tower);                                       // Ford entrance tower, taller than the facade
+  // Ford pylon sign and Lincoln monument sign at the street
+  {const [px,pz]=P(1333.5,1024); const pole=new T.Mesh(new T.CylinderGeometry(2.4,2.8,64,10),M.tower); pole.position.set(px,32,pz); pole.castShadow=true; scene.add(pole);
+   const disc=new T.Mesh(new T.CylinderGeometry(1,1,3,40),new T.MeshLambertMaterial({color:0x1f3c88})); disc.scale.set(16,1,10); disc.rotation.x=Math.PI/2; disc.position.set(px,74,pz); disc.castShadow=true; scene.add(disc);
+   const face=textPlane("Ford",200,110,"#ffffff"); face.scale.set(.12,.12,1); face.position.set(px,74,pz+1.8); scene.add(face);}
+  block([[1281,990],[1361,990],[1361,1044],[1281,1044]],0.6,M.gravel);
+  block([[1793,1004],[1923,1004],[1923,1094],[1793,1094]],0.6,M.lawn);
+  block(R(1836,1054,42,4),8,M.canopy); block(R(1836,1042,42,10),24,M.monument,8);
+  block([[140,412],[445,412],[445,570],[300,570],[300,872],[140,872]],32,M.neighbor);
+  block(R(1530,472,376,8),20,M.wall);
+  block(R(720,428,50,30),16,M.dump); block(R(1528,496,50,30),16,M.dump);
+  // canopy: curved beam along the front
+  const c0=P(838,846),c1=P(1080,800),c2=P(1330,836);
+  const curve=new T.QuadraticBezierCurve3(new T.Vector3(c0[0],34,c0[1]),new T.Vector3(c1[0],34,c1[1]),new T.Vector3(c2[0],34,c2[1]));
+  const can=new T.Mesh(new T.TubeGeometry(curve,48,5,8,false),M.canopy);can.castShadow=true;scene.add(can);
+  // roof sign
+  const roofSign=textPlane("FORD · LINCOLN",640,64,"rgba(255,255,255,.85)");roofSign.rotation.x=-Math.PI/2;
+  {const [x,z]=P(1186,610);roofSign.position.set(x,WH+2.6,z);roofSign.scale.set(0.62,0.62,1)} scene.add(roofSign); roofParts.push(roofSign);
+  three.setRoof=on=>roofParts.forEach(m=>m.visible=on); three.setRoof(roofOn);
+
+  // trees: sample points inside the wooded areas
+  const POLYS=[
+    [[600,0],[1946,0],[1946,1100],[1922,1100],[1922,600],[1905,476],[1532,476],[1532,432],[1140,432],[1110,360],[1000,330],[860,320],[760,250],[690,110],[600,70]],
+    [[0,380],[140,380],[140,900],[0,900]],
+    [[560,380],[690,380],[720,470],[705,930],[640,930],[590,700]],
+    [[0,375],[560,375],[560,412],[0,412]]];
+  const inside=(x,y,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
+  let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const pts=[]; POLYS.forEach(poly=>{for(let y=8;y<1100;y+=30)for(let x=8;x<1946;x+=30){const jx=x+rnd()*22-11,jy=y+rnd()*22-11;if(inside(jx,jy,poly)&&!(jx<680&&jy<384))pts.push([jx,jy,rnd(),rnd()])}});
+  const N=pts.length;
+  const crownG=new T.IcosahedronGeometry(1,1), trunkG=new T.CylinderGeometry(0.12,0.16,1,6);
+  const crowns=new T.InstancedMesh(crownG,new T.MeshLambertMaterial({vertexColors:false}),N);
+  const trunks=new T.InstancedMesh(trunkG,M.trunk,N);
+  crowns.castShadow=true; trunks.castShadow=true;
+  const o=new T.Object3D();
+  pts.forEach(([x,y,a,b],i)=>{const [wx,wz]=P(x,y),s=15+a*12,h=18+b*16;
+    o.position.set(wx,h/2,wz);o.scale.set(s*0.9,h,s*0.9);o.rotation.set(0,0,0);o.updateMatrix();trunks.setMatrixAt(i,o.matrix);
+    o.position.set(wx,h+s*0.55,wz);o.scale.set(s,s*1.1,s);o.rotation.y=a*6;o.updateMatrix();crowns.setMatrixAt(i,o.matrix)});
+  scene.add(trunks,crowns);
+
+  // zone name sprites
+  const sprites=[];
+  ZONES.forEach(z=>{const b=zoneBox(z),sp=textSprite(z.name||z.id);const [x,wz]=P(b.x+b.w/2,b.y+b.h/2);sp.position.set(x,46,wz);scene.add(sp);sprites.push(sp)});
+  three.setLabels=on=>sprites.forEach(sp=>sp.visible=on);
+
+  // spots & cars
+  const spotGroup=new T.Group(),carGroup=new T.Group(); scene.add(spotGroup,carGroup);
+  const lineMat=new T.LineBasicMaterial({color:0xf2c230}), evMat=new T.LineBasicMaterial({color:0x14967f});
+  const carMeta=[];
+  ZONES.forEach(z=>z.spots.forEach(s=>{
+    const {x,y,w,h,rot}=spotGeom(z,s.i-1),[cx,cz]=P(x+w/2,y+h/2);
+    const g=new T.EdgesGeometry(new T.PlaneGeometry(w-2,h-2)); const l=new T.LineSegments(g,s.kind==="ev"?evMat:lineMat);
+    l.rotation.x=-Math.PI/2; l.rotation.z=-(rot||0)*Math.PI/180; l.position.set(cx,0.6,cz); spotGroup.add(l);
+    s.p3={cx,cz,w,h,rot:rot||0};
+  }));
+  function cars(){
+    while(carGroup.children.length)carGroup.remove(carGroup.children[0]); carMeta.length=0;
+    SPOTS.forEach(s=>{
+      const v=data[s.id]; if(!v||!s.p3)return;
+      const {cx,cz,w,h,rot}=s.p3, long=Math.max(w,h), short=Math.min(w,h), along=h>=w; // car points along the long side
+      const ph=paintHex(v.color), stc=new T.Color(css((ST[v.status]||ST.avail).c)), col=ph?new T.Color(ph):stc.clone();
+      const car=new T.Group();
+      const L=Math.min(long-5,44),Wd=Math.min(short-5,18);
+      const body=new T.Mesh(new T.BoxGeometry(Wd,7,L),new T.MeshLambertMaterial({color:col})); body.position.y=5.5;
+      const cab=new T.Mesh(new T.BoxGeometry(Wd*0.82,5,L*0.5),new T.MeshLambertMaterial({color:col.clone().lerp(new T.Color(0x1b2328),0.45)})); cab.position.set(0,11,L*0.04);
+      const tag=new T.Mesh(new T.BoxGeometry(Wd*0.84,1.2,Math.max(4,L*0.14)),new T.MeshBasicMaterial({color:stc})); tag.position.set(0,14.2,L*0.04);
+      body.castShadow=cab.castShadow=true; car.add(body,cab,tag); tag.userData={id:s.id};
+      car.position.set(cx,0,cz); car.rotation.y=(along?0:Math.PI/2)-(rot*Math.PI/180);
+      car.userData={id:s.id}; body.userData=cab.userData={id:s.id};
+      carGroup.add(car); carMeta.push(body,cab);
+      if(s.id===picked){const fc=new T.Color(css("--find"));
+        const pole=new T.Mesh(new T.CylinderGeometry(2,2,90,10),new T.MeshBasicMaterial({color:fc}));pole.position.set(cx,60,cz);
+        const tip=new T.Mesh(new T.ConeGeometry(13,26,16),new T.MeshBasicMaterial({color:fc}));tip.rotation.x=Math.PI;tip.position.set(cx,116,cz);
+        const ring=new T.Mesh(new T.RingGeometry(long*0.6,long*0.6+3,40),new T.MeshBasicMaterial({color:fc,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(cx,0.8,cz);
+        carGroup.add(pole,tip,ring);}
+    });
+  }
+
+  function restyle(){
+    const dark=isDark(), [l1,l2,l3,lw]=seasonColors(), win=currentSeason()==="winter";
+    scene.background=new T.Color(dark?"#0f1416":"#dde6ec");
+    M.ground.color.set(dark?"#2a3236":"#8f979c"); M.road.color.set(dark?"#1a2024":"#8d969b"); M.lawn.color.set(lw);
+    M.pad.color.set(css("--pad")); M.bldg.color.set(dark?"#2b3338":"#6b737a"); M.roof.color.set(dark?"#232a2e":"#5b6369");
+    M.neighbor.color.set(dark?"#3a4348":"#949da3"); M.shop.color.set(css("--shop")); M.tile.color.set(css("--tile")); M.lift.color.set(css("--lift")); M.office.color.set(css("--office")); M.drain.color.set(css("--drain")); M.wall.color.set(css("--wall")); M.canopy.color.set(dark?"#c9d1d5":"#f4f6f7");
+    const cols=[l1,l2,l3].map(c=>new T.Color(c));
+    for(let i=0;i<N;i++){const c=win&&i%3===0?new T.Color(l3):cols[i%3].clone().offsetHSL(0,0,(rnd()-0.5)*0.06);crowns.setColorAt(i,c)}
+    crowns.instanceColor.needsUpdate=true;
+    crowns.material.opacity=win?0.75:1; crowns.material.transparent=win;
+    hemi.intensity=dark?0.55:0.6; sun.intensity=dark?0.45:0.7;
+    cars();
+  }
+
+  // tap a car → show what it is
+  const ray=new T.Raycaster(),ndc=new T.Vector2(); let down=null;
+  renderer.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+  renderer.domElement.addEventListener("pointerup",e=>{
+    if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+    const r=renderer.domElement.getBoundingClientRect(); ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+    ray.setFromCamera(ndc,camera); const hit=ray.intersectObjects(carMeta)[0];
+    const box=$("t3info");
+    if(!hit){box.hidden=true;return}
+    const id=hit.object.userData.id,v=data[id]||{},st=ST[v.status]||ST.avail;
+    box.innerHTML=`<b>${esc(spotName(id))}</b> · ${esc(v.stock||"")} ${esc(v.desc||"")} <span class="pill"><span class="sw" style="background:var(${st.c})"></span>${st.label}</span>`;
+    box.hidden=false;
+  });
+
+  let raf=0;
+  const loop=()=>{raf=requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)};
+  Object.assign(three,{ready:true,controls,cars,restyle,
+    start(){cancelAnimationFrame(raf);loop()}, stop(){cancelAnimationFrame(raf)},
+    resize(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}});
+  addEventListener("resize",()=>{if(three.open)three.resize()});
+  restyle(); three.setLabels(labelsOn);
+
+  function textCanvas(text,w,h,color,bg){
+    const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+    if(bg){x.fillStyle=bg;const r=12;x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.fill()}
+    x.fillStyle=color;x.font=`700 ${Math.round(h*0.62)}px "Barlow Condensed","Arial Narrow",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(text,w/2,h/2+2);return c}
+  function textPlane(text,w,h,color){const tex=new T.CanvasTexture(textCanvas(text,w,h,color));return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true}))}
+  function textSprite(text){
+    const w=Math.max(120,text.length*30+40),h=60;
+    const tex=new T.CanvasTexture(textCanvas(text,w,h,"#1b2328","rgba(255,255,255,.92)"));
+    const sp=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false}));sp.scale.set(w*0.42,h*0.42,1);sp.renderOrder=10;return sp}
+}
+const spotName=id=>place(id).where;
+$("open3d").onclick=open3D; $("close3d").onclick=close3D;
+$("spin3d").onclick=()=>{three.autoSpin=!three.autoSpin;$("spin3d").setAttribute("aria-pressed",String(three.autoSpin));if(three.controls)three.controls.autoRotate=three.autoSpin};
 
 // ---------- Saving ----------
 async function persist(id,v){
@@ -875,6 +1204,7 @@ function setSync(live,text){$("syncDot").classList.toggle("live",live);$("syncTe
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
 
 // ---------- Start ----------
+buildStatus();
 drawMap();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sizeTags);
 data=lsLoad(); paint();
