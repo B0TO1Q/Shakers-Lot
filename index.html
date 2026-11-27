@@ -152,6 +152,29 @@ button,input{font-family:inherit}
 .spot.hit rect:not(.stripe){stroke:var(--find);stroke-width:3}
 .ring{fill:none;stroke:var(--find);stroke-width:4;vector-effect:non-scaling-stroke;pointer-events:none}
 .ringfill{fill:var(--findsoft);pointer-events:none}
+/* live from Scan to Drive: yellow = someone is looking at this car, blue = test drive requested */
+:root{--scan:#e0a800;--drive:#2563eb}
+.live{display:grid;gap:6px;max-height:34vh;overflow:auto}
+.livehd{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.livehd i{width:10px;height:10px;border-radius:50%;background:var(--scan)}
+.lv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:56px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);border-left:8px solid var(--scan);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font-size:14px}
+.lv.drive{border-left-color:var(--drive)}
+.lv b{font-family:var(--f-mono);font-size:17px}
+.lv span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv small{display:block;font-size:13px;font-weight:700;color:var(--ink)}
+.lv.drive small{color:var(--drive)}
+.lv em{font-style:normal;font-weight:700;white-space:nowrap}
+.lv.off em{color:var(--muted);font-weight:600}
+.sfill{fill:var(--scan);opacity:.25;pointer-events:none}.sfill.drive{fill:var(--drive);opacity:.3}
+.sring{fill:none;stroke:var(--scan);stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}.sring.drive{stroke:var(--drive);stroke-width:4}
+@media (prefers-reduced-motion:no-preference){.sring{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-out infinite}.sring.drive{animation-duration:1s}.livehd i{animation:blink 1.2s ease-in-out infinite}}
+@keyframes blink{50%{opacity:.25}}
+.gate{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.gate form{background:var(--surface);color:var(--ink);border-radius:16px;padding:20px;width:min(380px,100%);display:grid;gap:10px}
+.gate h3{margin:0;font-size:20px}.gate p{margin:0;color:var(--muted)}
+.gate input{font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.gate button{min-height:48px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.gate .err{color:var(--lowc);min-height:1em}
 @media (prefers-reduced-motion:no-preference){
   .ring{transform-box:fill-box;transform-origin:center;animation:pulse 1.4s ease-out infinite}
   @keyframes pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.7);opacity:0}}
@@ -233,6 +256,7 @@ button,input{font-family:inherit}
       <button class="clr" type="button" id="qClear" aria-label="Clear" hidden>×</button>
     </label>
     <div class="chips" id="chips"></div>
+    <div class="live" id="live" hidden></div>
     <div class="result" id="result" aria-live="polite"></div>
   </section>
   <div class="mapwrap" id="mapwrap">
@@ -241,6 +265,16 @@ button,input{font-family:inherit}
     <div class="mapbox"><svg id="map" viewBox="0 0 1946 1160" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lot map"></svg></div>
     <div class="maphint" id="maphint">Tap a row to zoom in</div>
   </div>
+</div>
+<div class="gate" id="gate" hidden>
+  <form id="gateForm">
+    <h3>Staff sign-in</h3>
+    <p>Same email and password as the Scan to Drive console.</p>
+    <input id="gEmail" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
+    <input id="gPw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+    <div class="err" id="gErr"></div>
+    <button type="submit">Sign in</button>
+  </form>
 </div>
 <div class="scrim" id="scrim" hidden>
   <form class="sheet" id="sheet" autocomplete="off">
@@ -732,7 +766,9 @@ function drawMap(){
 let data={}, db=null, readOnly=false, zoomed=null, picked=null, moving=null, editing=null, chip=null, pickStatus="avail";
 let labelsOn=true, roofOn=false;
 const $=id=>document.getElementById(id);
-const LS="shakers-lot-v1";
+const LS="shakers-lot-v1", params=new URLSearchParams(location.search);
+// Which lot this page maps. A second lot = a copy of this page with its own LOT_ID (see the Live section below).
+var LOT_ID="ford", S2D="../Scan-To-Drive/", FBV="https://www.gstatic.com/firebasejs/10.12.2/";
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return {}}}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){}}
 function esc(t){return String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -768,7 +804,7 @@ function paint(){
     s.g.classList.toggle("occ",!!v);
   });
   $("carCount").textContent=n+(n===1?" car":" cars");
-  renderChips(); search(false); paintSpots();
+  renderChips(); search(false); paintSpots(); renderLive(); syncDemoCars();
   if(three.ready&&three.open)three.cars();
 }
 
@@ -1196,7 +1232,7 @@ $("spin3d").onclick=()=>{three.autoSpin=!three.autoSpin;$("spin3d").setAttribute
 // ---------- Saving ----------
 async function persist(id,v){
   if(!db){lsSave();return}
-  try{const ref=db.collection("spots").doc(id); v?await ref.set(v):await ref.delete()}catch(err){
+  try{const ref=db.collection("spots").doc(id); v?await ref.set({...v,where:place(id).where}):await ref.delete()}catch(err){
     if(err&&err.code==="invalid_argument"){readOnly=true;setSync(true,"View only");toast("You can view this lot but not edit it")}
     else toast("Couldn't save. Check your connection and try again.")}
 }
@@ -1210,13 +1246,135 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sizeTags);
 data=lsLoad(); paint();
 (async()=>{
   try{db=window.claude?await window.claude.use("db"):null}catch(e){db=null}
+  let label="Live";
+  if(!db&&!window.claude){
+    if(params.has("demo")){db=localDb();label="Offline demo"}
+    else{try{db=await fireDb();label="Live · linked to Scan to Drive"}catch(e){console.warn("Firebase:",e);db=null}}
+  }
   if(!db){setSync(false,"This device only");return}
-  setSync(true,"Live");
+  setSync(true,label);
+  let first=true;
   db.collection("spots").onSnapshot(snap=>{
     const d={};snap.docs.forEach(doc=>{if(doc.exists)d[doc.id]=doc.data()});
     data=d; paint(); paintSpots();
-  },err=>{setSync(false,err&&err.code==="revoked"?"Offline":"Sync paused · reload")});
+    if(first){first=false;const st=params.get("stock");if(st){$("q").value=st.toUpperCase();search();paintSpots()}}
+  },err=>{setSync(false,err&&err.code==="revoked"?"Offline":err&&err.code==="permission-denied"?"Blocked · publish the new Firebase rules":"Sync paused · reload")});
 })();
+
+// ---------- Live from Scan to Drive ----------
+// The Scan to Drive site sits next to this one (same GitHub account), so this page reads its
+// Firebase settings from there. Each lot map file has its own LOT_ID; a second lot = a copy
+// of this page with a new LOT_ID, and its cars land under lots/<LOT_ID>/spots.
+var STAGES=["Request received","Keys pulled","Pulled from its spot","Gassed and warmed up","Out front, ready"];
+var FRESH=20*60000;            // a scan stays lit for 20 minutes after the shopper's last tap
+var liveSess=[], liveCars={}, carsLoaded=false, liveSpots=[], seenDrive=null, demoBusy=false;
+var tms=v=>v&&v.toMillis?v.toMillis():v&&v.__t?v.__t:typeof v==="number"?v:0;
+
+function onLive(){
+  const now=Date.now(), fresh=new Set();
+  liveSess.forEach(x=>{if(x.driveRequested&&(x.driveStage||0)<4)fresh.add(x.id)});
+  if(seenDrive){liveSess.forEach(x=>{if(fresh.has(x.id)&&!seenDrive.has(x.id)){
+    const id=spotFor(x.stock);toast(`Test drive: ${x.stock}${id?" · "+place(id).where:" · not on the map"}`);beep()}})}
+  seenDrive=fresh; renderLive();
+}
+function spotFor(stock){const k=norm(stock);if(!k)return null;return Object.keys(data).find(id=>norm(data[id].stock)===k)||null}
+function liveList(){
+  const m={}, now=Date.now();
+  (liveSess||[]).forEach(x=>{
+    if(x.status!=="open")return;
+    const k=norm(x.stock); if(!k)return;
+    const drive=!!x.driveRequested&&(x.driveStage||0)<4;
+    const t=Math.max(tms(x.updatedAt),tms(x.createdAt),x.lastMsgAt||0,x.driveRequestedAt||0);
+    if(!drive&&now-t>FRESH)return;
+    const c=m[k], n=(c?c.n:0)+1;
+    const e={stock:x.stock,title:x.carTitle||"",drive,stage:x.driveStage||0,rep:x.claimedName||"",t,n};
+    if(!c||(drive&&!c.drive)||(drive===c.drive&&t>c.t))m[k]=e; else c.n=n;
+  });
+  return Object.values(m).sort((a,b)=>(b.drive-a.drive)||(b.t-a.t));
+}
+function renderLive(){
+  const box=$("live"); if(!box)return;
+  const items=liveList();
+  liveSpots=items.map(e=>({id:spotFor(e.stock),drive:e.drive})).filter(x=>x.id);
+  drawLive();
+  box.hidden=!items.length; if(!items.length){box.innerHTML="";return}
+  box.innerHTML=`<div class="livehd"><i></i>Live from Scan to Drive · ${items.length} car${items.length>1?"s":""}</div>`+items.map(e=>{
+    const id=spotFor(e.stock);
+    const what=e.drive?"Test drive · "+STAGES[e.stage]:"Looking now · "+ago(e.t);
+    const sub=[e.title,e.rep?"with "+e.rep:"",e.n>1?e.n+" shoppers":""].filter(Boolean).join(" · ");
+    return `<button type="button" class="lv${e.drive?" drive":""}${id?"":" off"}" data-s="${esc(e.stock)}"><b>${esc(e.stock)}</b><span><small>${esc(what)}</small>${esc(sub)}</span><em>${id?esc(place(id).where):"Not on the map"}</em></button>`;
+  }).join("");
+  box.querySelectorAll(".lv").forEach(b=>b.onclick=()=>{chip=null;$("q").value=b.dataset.s;search();paintSpots()});
+}
+function drawLive(){
+  const old=$("liveLayer"); if(old)old.remove();
+  if(!liveSpots.length)return;
+  const L=el("g",{id:"liveLayer"},$("map"));
+  liveSpots.forEach(({id,drive})=>{const s=spotById[id];if(!s||!s.g)return;
+    const g=spotGeom(s.zone,s.i-1),cx=g.x+g.w/2,cy=g.y+g.h/2,r=Math.max(g.w,g.h)*0.7+6,c=drive?" drive":"";
+    el("circle",{cx,cy,r,class:"sfill"+c},L); el("circle",{cx,cy,r,class:"sring"+c},L)});
+  const m=$("marker"); if(m)m.parentNode.appendChild(m);
+}
+setInterval(renderLive,60000);
+var actx=null;
+function beep(){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.18)}catch(e){}}
+
+// Demo mode in Scan to Drive adds sample cars (D101–D104). Park them here too, in the first
+// empty spots, so the demo lights up the map; take them off again when demo mode is turned off.
+async function syncDemoCars(){
+  if(!db||readOnly||demoBusy||!carsLoaded)return;
+  const demo=Object.entries(liveCars).filter(([,c])=>c&&c.demo&&!c.hidden).map(([k,c])=>({...c,stock:c.stock||k}));
+  const want=new Set(demo.map(c=>norm(c.stock)));
+  const jobs=[];
+  Object.entries(data).forEach(([id,v])=>{if(v.demo&&!want.has(norm(v.stock)))jobs.push([id,null])});
+  const free=SPOTS.filter(s=>s.g&&s.zone.cat&&!s.zone.holding&&!s.zone.staff&&!s.zone.shop&&!isRsv(s)&&!data[s.id]).map(s=>s.id);
+  demo.forEach(c=>{if(spotFor(c.stock))return;const id=free.shift();if(!id)return;
+    jobs.push([id,{stock:c.stock,desc:[c.year,c.make,c.model,c.trim].filter(Boolean).join(" "),color:"",status:"avail",note:"Scan to Drive demo car",demo:true,updatedAt:Date.now()}])});
+  if(!jobs.length)return;
+  demoBusy=true; try{for(const [id,v] of jobs)await persist(id,v)}finally{demoBusy=false}
+}
+
+async function fireDb(){
+  const {CONFIG}=await import(S2D+"config.js?v=8");
+  if(JSON.stringify(CONFIG.firebase||{}).includes("PASTE"))throw new Error("Scan to Drive has no Firebase settings yet");
+  const [A,Au,F]=await Promise.all([import(FBV+"firebase-app.js"),import(FBV+"firebase-auth.js"),import(FBV+"firebase-firestore.js")]);
+  const app=A.initializeApp(CONFIG.firebase), auth=Au.getAuth(app), fs=F.getFirestore(app);
+  await new Promise(r=>{const u=Au.onAuthStateChanged(auth,()=>{u();r()})});
+  const u=auth.currentUser;
+  if(!CONFIG.requireSignIn){if(!u)await Au.signInAnonymously(auth)}
+  else if(!u||u.isAnonymous)await gate(Au,auth);
+  F.onSnapshot(F.query(F.collection(fs,"sessions"),F.where("status","==","open")),
+    snap=>{liveSess=snap.docs.map(d=>({id:d.id,...d.data()}));onLive()},err=>console.warn("Scans:",err));
+  F.onSnapshot(F.collection(fs,"cars"),snap=>{liveCars={};snap.docs.forEach(d=>liveCars[d.id]=d.data());carsLoaded=true;syncDemoCars()},err=>console.warn("Cars:",err));
+  const clean=v=>JSON.parse(JSON.stringify(v));
+  return {collection:name=>{const c=F.collection(fs,"lots",LOT_ID,name);return {
+    doc:id=>{const r=F.doc(c,id);return {set:v=>F.setDoc(r,clean(v)),delete:()=>F.deleteDoc(r)}},
+    add:v=>F.addDoc(c,clean(v)),
+    onSnapshot:(cb,err)=>F.onSnapshot(c,snap=>cb({docs:snap.docs.map(d=>({id:d.id,exists:true,data:()=>d.data()}))}),err)}}};
+}
+function gate(Au,auth){
+  return new Promise(res=>{$("gate").hidden=false;
+    $("gateForm").onsubmit=async e=>{e.preventDefault();$("gErr").textContent="";
+      try{await Au.signInWithEmailAndPassword(auth,$("gEmail").value.trim(),$("gPw").value);$("gate").hidden=true;res()}
+      catch(err){$("gErr").textContent="Wrong email or password."}}});
+}
+// Offline demo (?demo=1): shares the Scan to Drive offline demo's storage in this browser,
+// so the console, a customer page and this map in different tabs all update each other.
+function localDb(){
+  const KEY="s2d_local_db", subs=new Set(), fire=()=>subs.forEach(f=>f());
+  const rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}};
+  const wr=fn=>{const st=rd();fn(st);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}fire()};
+  addEventListener("storage",e=>{if(e.key===KEY)fire()});
+  const top=(st,pre)=>Object.keys(st).filter(k=>k.startsWith(pre)&&!k.slice(pre.length).includes("/"));
+  subs.add(()=>{const st=rd();
+    liveSess=top(st,"sessions/").map(k=>({id:k.slice(9),...st[k]})); onLive();
+    liveCars={};top(st,"cars/").forEach(k=>liveCars[k.slice(5)]=st[k]); carsLoaded=true; syncDemoCars()});
+  setTimeout(fire,0);
+  return {collection:name=>{const pre=`lots/${LOT_ID}/${name}/`;return {
+    doc:id=>({set:async v=>wr(st=>{st[pre+id]=v}),delete:async()=>wr(st=>{delete st[pre+id]})}),
+    add:async v=>wr(st=>{st[pre+Date.now().toString(36)+Math.random().toString(36).slice(2,6)]=v}),
+    onSnapshot:cb=>{const run=()=>{const st=rd();cb({docs:top(st,pre).map(k=>({id:k.slice(pre.length),exists:true,data:()=>st[k]}))})};subs.add(run);setTimeout(run,0)}}}};
+}
 </script>
 
 </body></html>
